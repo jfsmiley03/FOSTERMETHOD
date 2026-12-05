@@ -3,14 +3,17 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Configure git
+        run: git config --global http.version HTTP/1.1
+      - uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 1
       - name: Deploy with Wrangler
         run: npx wrangler pages deploy . --project-name=fostermethod
