@@ -3,6 +3,14 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-05 — v25 (`fosterfit-v25`)
+
+Ships the padded iOS and maskable icons John uploaded to the repo root (byte-identical to the versions generated earlier today).
+
+- Added `/favicon.ico` (16/32/48) next to the SVG favicon, and an 180×180 `/apple-touch-icon.png` so iPhone home-screen icons are no longer the black-on-transparent 192px mark.
+- Manifest now includes maskable 192 and 512 icons (`purpose: maskable`) so Android adaptive icons get proper padding.
+- Service worker precaches the four new files and bumps the cache to `fosterfit-v25` so installed PWAs pick them up.
+
 ## 2026-12-05 — v24 (`fosterfit-v24`)
 
 Baseline audit fixes. Cloudflare Web Analytics is intentionally unchanged.
@@ -24,4 +32,4 @@ Baseline audit fixes. Cloudflare Web Analytics is intentionally unchanged.
 - **Accessibility**: "Skip to main content" link and a `<main>` landmark; labels for the sync passphrase, TDEE override, protein/fat targets, food search, quantity inputs, set inputs (weight/reps/RPE), edit fields, weight and measurement inputs, 1RM exercise picker; labelled Edit/Remove buttons; labelled primary nav; `aria-expanded`/`aria-controls` on the mobile menu button; sync dialog has dialog semantics.
 
 ### Not yet shipped
-- Padded `apple-touch-icon.png` (180×180), maskable icons and `favicon.ico`: generated, but binary files can't go through the current text-only GitHub connector. They follow in the next release.
+- Padded `apple-touch-icon.png` (180×180), maskable icons and `favicon.ico`: shipped in v25 after John uploaded them to the repo root.
