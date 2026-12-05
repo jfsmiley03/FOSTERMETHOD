@@ -1,2 +1,2 @@
-FOSTERMETHOD.COM - Training & Nutrition
 
+FOSTERMETHOD.COM - Training & Nutrition
