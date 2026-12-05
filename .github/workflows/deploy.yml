@@ -12,6 +12,6 @@ jobs:
         uses: cloudflare/pages-action@v1
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: YOUR_ACCOUNT_ID_HERE
+          accountId: 7951ba023b2e2a6ee7730b9bacabefcb
           projectName: fostermethod
           directory: .
