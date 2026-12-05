@@ -7,17 +7,22 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Configure git for SHA256
+      - name: Download site files via API
         run: |
-          git config --global http.version HTTP/1.1
-          git config --global protocol.version 2
-          git config --global http.extraHeader ""
-      - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.REPO_PAT }}
-          fetch-depth: 1
+          mkdir -p site
+          cd site
+          curl -sL -H "Authorization: token ${{ secrets.REPO_PAT }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/jfsmiley03/FOSTERMETHOD/contents/" | \
+            jq -r '.[] | select(.type == "file") | .name' | while read -r f; do
+              echo "Downloading $f"
+              curl -sL -H "Authorization: token ${{ secrets.REPO_PAT }}" \
+                -H "Accept: application/vnd.github.raw" \
+                "https://api.github.com/repos/jfsmiley03/FOSTERMETHOD/contents/$f" -o "$f"
+            done
+          ls -la
       - name: Deploy with Wrangler
-        run: npx wrangler pages deploy . --project-name=fostermethod
+        run: npx wrangler pages deploy site --project-name=fostermethod
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
