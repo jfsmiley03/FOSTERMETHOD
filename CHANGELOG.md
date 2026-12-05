@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to fostermethod.com. Dates are America/New_York.
+Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
+
+## 2026-12-05 — v24 (`fosterfit-v24`)
+
+Baseline audit fixes. Cloudflare Web Analytics is intentionally unchanged.
+
+### Fixed
+- **Page script crashed on every load** (`Cannot set properties of null (setting 'innerHTML')` in `updateTrackerUI`). An optional "past days" list that isn't on the page was assumed to exist, which aborted startup partway through. As a result the meal-plan blueprint didn't render until you tapped a button. It now renders on load, and the console is clean.
+- **"Copy Yesterday" and weekly/adaptive stats used UTC dates**, so after ~7 PM ET "yesterday" resolved to today. All date keys (copy yesterday, 14-day adaptive window, 7-day training window, weekly volume chart, export/CSV filenames) now use the local date via one helper, `fmDateKey()`.
+- **Duplicate "Copy Yesterday" button** (one in the HTML, a second inserted by JS that did nothing). Now one button with one click handler.
+- **Daily Note never worked** (the field was flagged as already bound, so nothing was saved or loaded). It is now saved per day in its own key (`fosterfit_notes_v1`) and follows the date you are viewing in the calendar instead of always today. Notes are included in JSON export/import and cloud sync.
+- Each visit to a past day stacked another "Today" click listener on the page; it is now registered once.
+- Food names are HTML-escaped in the logged-items list and the inline editor.
+
+### Changed
+- **Intro banner**: hidden in the HTML by default, shown on every visit until the user taps a clear **Dismiss ×** button; the dismissal is stored in localStorage (mirrored to IndexedDB) and the banner never returns unless site data is wiped. No flash for users who already dismissed it.
+- **Service worker (`sw.js`) → `fosterfit-v24`**: pages are now network-first (4 s timeout) with the cached copy as the offline fallback, so users always get the latest HTML. Other same-origin files are network-first with cache fallback. `/index.html` was dropped from the precache list (the live site 307-redirects it to `/`). Added a `SKIP_WAITING` message handler. Old caches are deleted on activate. The page reloads exactly once when a new service worker takes over (never on the very first install, never in a loop, and not while you are typing in a field), and re-checks for updates when the app returns to the foreground.
+- **Google Fonts work offline**: font CSS and files are cached at runtime (stale-while-revalidate, in a separate `fosterfit-fonts-v1` cache).
+- Added `<!DOCTYPE html>` (the page was rendering in quirks mode). Checked layouts at 390 px and 1280 px; only expected differences.
+- **PWA / iOS**: `viewport-fit=cover` with safe-area padding for the sticky header, toast, footer and side edges; SVG favicon (`favicon.svg`); `theme-color` aligned with the manifest (`#09090B`); manifest name is now "Foster Method" (short name "Foster"), with `id`, `scope` and `lang`.
+- **Accessibility**: "Skip to main content" link and a `<main>` landmark; labels for the sync passphrase, TDEE override, protein/fat targets, food search, quantity inputs, set inputs (weight/reps/RPE), edit fields, weight and measurement inputs, 1RM exercise picker; labelled Edit/Remove buttons; labelled primary nav; `aria-expanded`/`aria-controls` on the mobile menu button; sync dialog has dialog semantics.
+
+### Not yet shipped
+- Padded `apple-touch-icon.png` (180×180), maskable icons and `favicon.ico`: generated, but binary files can't go through the current text-only GitHub connector. They follow in the next release.
