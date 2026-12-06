@@ -3,6 +3,15 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-06 — v29 (`fosterfit-v29`)
+
+Training-tool polish: faster entry from a phone keyboard, an honest plate calculator, and no more silently wiped sessions.
+
+- **Enter / Go now works in single-field tools.** Pressing Enter (or the phone keyboard's Go key) in the Exercise field adds the exercise, in Routine name saves the routine, in Log Today's Weight adds the weight, and in the Plate Calculator and Warm-up Sets fields runs Calc. Before, Enter did nothing and you had to tap the button. Set rows and the macro calculator are unchanged.
+- **Plate calculator shows weight it can't load.** Targets that don't split evenly into 45/35/25/10/5/2.5 plates were silently rounded down (137 lb on a 45 lb bar showed "Per side: 1×45" with no mention of the missing 2 lb). It now adds the total actually loaded and the leftover per side, for example "(135 lbs total; 1 lb per side can't be loaded with standard plates)". Targets under 2.5 lb per side get a clear message instead of "Use smaller plates".
+- **Load Day asks before replacing a session in progress.** Tapping Load Day on a program used to replace any exercises already in Log Session, along with sets you'd typed but not saved, without warning. If the session has exercises, it now asks first ("Replace the N exercises in your current session with Day A? Unsaved sets will be cleared."). Saved sets were never affected.
+- Service worker cache bumped to `fosterfit-v29` so installed PWAs refresh.
+
 ## 2026-12-06 — v28 (`fosterfit-v28`)
 
 Removed the upper gram caps on custom-food macro fields, so large meals can be logged.
