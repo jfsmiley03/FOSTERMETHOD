@@ -3,6 +3,15 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-06 — v28 (`fosterfit-v28`)
+
+Removed the upper gram caps on custom-food macro fields, so large meals can be logged.
+
+- The Log Custom Food or Meal form blocked values above 300 g protein, 500 g carbs, 200 g fats, or 100 g fiber with the browser's "must be less than or equal to …" message. Those `max` attributes are gone; the fields still use `min="0"` so negatives are rejected. Save as Custom Food uses the same fields, so it is covered too. JavaScript already allowed any non-negative amount (`Math.max(0, …)`), with no upper clamp.
+- The inline ledger editors for protein, carbs, and fats now also have `min="0"` and no upper cap, matching that rule.
+- Body-weight, age, height, TDEE, rest-timer, RPE, and serving-quantity limits are unchanged.
+- Service worker cache bumped to `fosterfit-v28` so installed PWAs refresh.
+
 ## 2026-12-06 — v27 (`fosterfit-v27`)
 
 Fixed the **+ Add to Today's Ledger** button on the Log Custom Food or Meal card, which did nothing when tapped.
