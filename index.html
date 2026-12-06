@@ -1834,6 +1834,7 @@
                 const name = document.getElementById('food-name').value.trim();
                 const p = Math.max(0, parseInt(document.getElementById('food-protein').value,10)||0);
                 const c = Math.max(0, parseInt(document.getElementById('food-carbs').value,10)||0);
+                const f = Math.max(0, parseInt(document.getElementById('food-fats').value,10)||0);
                 const fiber = Math.max(0, parseInt(document.getElementById('food-fiber').value,10)||0);
                 addFoodEntry(name, p, c, f, fiber);
                 document.getElementById('food-name').value = '';

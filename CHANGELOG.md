@@ -3,6 +3,13 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-06 — v27 (`fosterfit-v27`)
+
+Fixed the **+ Add to Today's Ledger** button on the Log Custom Food or Meal card, which did nothing when tapped.
+
+- The form submit handler never read the Fats field into a variable before calling `addFoodEntry`, so it threw `ReferenceError: f is not defined`. `preventDefault()` had already run, so the page didn't reload, the form stayed filled, and no ledger entry was saved. This was a pre-existing bug (present in v25 and v26); it was not introduced by the v26 input changes. "Save as Custom Food" was unaffected because that handler already read fats.
+- Service worker cache bumped to `fosterfit-v27` so installed PWAs refresh.
+
 ## 2026-12-06 — v26 (`fosterfit-v26`)
 
 Mobile input polish for logging food, sets and body stats on a phone.
