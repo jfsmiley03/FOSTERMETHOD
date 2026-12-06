@@ -3,6 +3,15 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-06 — v26 (`fosterfit-v26`)
+
+Mobile input polish for logging food, sets and body stats on a phone.
+
+- **No more zoom-in when tapping a field on iPhone.** iOS Safari zooms the whole page whenever a focused field's text is under 16px, and nearly every input on the site (food search, quantities, weight/reps/RPE, measurements, notes) was 12–14px, so each tap zoomed in and left the layout zoomed. On iOS only, fields now render at 16px; other browsers look unchanged.
+- **Number pad for number fields.** All 149 number fields, plus the quantity boxes the food database and quick-add build on the fly, now get `inputmode="decimal"`, so phones open the numeric keypad (with a decimal point) instead of the full keyboard. No field on the site accepts negative values, so nothing is lost.
+- Added `<meta name="mobile-web-app-capable">` next to the Apple one; Chrome flagged the Apple-only tag as deprecated.
+- Service worker cache bumped to `fosterfit-v26` so installed PWAs refresh.
+
 ## 2026-12-05 — v25 (`fosterfit-v25`)
 
 Ships the padded iOS and maskable icons John uploaded to the repo root (byte-identical to the versions generated earlier today).

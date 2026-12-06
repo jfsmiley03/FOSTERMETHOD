@@ -5,6 +5,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#09090B">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Foster Method">
     <meta name="description" content="Foster Method — Personalized calorie and macro targets, meal plans, workout programs, and progress tracking. Private by design.">
@@ -42,6 +43,10 @@
         .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; padding: .75rem 1rem; border-radius: .5rem; background: #C6A664; color: #09090B; font-size: .875rem; font-weight: 600; text-decoration: none; }
         .skip-link:focus { left: calc(.5rem + env(safe-area-inset-left, 0px)); top: calc(.5rem + env(safe-area-inset-top, 0px)); outline: 2px solid #F5F4F0; outline-offset: 2px; }
         main:focus { outline: none; }
+        /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on iOS only */
+        @supports (-webkit-touch-callout: none) {
+            input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+        }
     </style>
 </head>
 <body class="bg-obsidian-950 text-alabaster-100 antialiased selection:bg-gold-400 selection:text-obsidian-950">
@@ -3705,6 +3710,24 @@
         }
         renderPRs();
     </script>
+<script>
+/* Numeric keypad on phones: give every number field (including ones built later) inputmode="decimal" */
+(function(){
+  function fmNum(root){
+    if(!root||!root.querySelectorAll)return;
+    if(root.matches&&root.matches('input[type=number]:not([inputmode])'))root.setAttribute('inputmode','decimal');
+    root.querySelectorAll('input[type=number]:not([inputmode])').forEach(function(el){el.setAttribute('inputmode','decimal');});
+  }
+  fmNum(document);
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var m=muts[i];
+      if(m.type==='attributes'){fmNum(m.target);continue;}
+      for(var j=0;j<m.addedNodes.length;j++)fmNum(m.addedNodes[j]);
+    }
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['type']});
+})();
+</script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63b49deead67bc5',t:'MTc5NjIyNDU0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63b49deead67bc5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7668960e89ec463e9c0fc2e0151923a0&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
 </body></html>
