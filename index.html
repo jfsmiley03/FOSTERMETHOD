@@ -43,6 +43,36 @@
         .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; padding: .75rem 1rem; border-radius: .5rem; background: #C6A664; color: #09090B; font-size: .875rem; font-weight: 600; text-decoration: none; }
         .skip-link:focus { left: calc(.5rem + env(safe-area-inset-left, 0px)); top: calc(.5rem + env(safe-area-inset-top, 0px)); outline: 2px solid #F5F4F0; outline-offset: 2px; }
         main:focus { outline: none; }
+        /* v31 first-run guide, empty states, install offer */
+        .fm-onb { background: #18181B; border-bottom: 1px solid rgba(245,244,240,.1); }
+        .fm-onb-inner { max-width: 80rem; margin: 0 auto; padding: .75rem 1rem .9rem; }
+        @media (min-width: 640px) { .fm-onb-inner { padding-left: 1.5rem; padding-right: 1.5rem; } }
+        @media (min-width: 1024px) { .fm-onb-inner { padding-left: 2rem; padding-right: 2rem; } }
+        .fm-onb-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+        .fm-onb-kicker { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #A8A29E; }
+        .fm-onb-kicker b { color: #C6A664; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: .05em; }
+        .fm-onb-x { flex-shrink: 0; padding: .2rem .6rem; border-radius: .5rem; border: 1px solid rgba(245,244,240,.2); color: #D6D3D1; font-size: .75rem; line-height: 1.25rem; background: transparent; }
+        .fm-onb-x:hover { color: #F5F4F0; border-color: rgba(198,166,100,.5); }
+        .fm-onb-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; list-style: none; margin: 0; padding: 0; }
+        @media (min-width: 640px) { .fm-onb-steps { max-width: 44rem; } }
+        .fm-onb-step { width: 100%; display: flex; align-items: center; gap: .5rem; padding: .55rem .65rem; border-radius: .75rem; background: #09090B; border: 1px solid rgba(245,244,240,.1); color: #F5F4F0; font-size: .75rem; font-weight: 600; text-align: left; transition: border-color .2s, color .2s; }
+        .fm-onb-step:hover { border-color: rgba(198,166,100,.5); color: #C6A664; }
+        .fm-onb-check { flex-shrink: 0; width: 1.15rem; height: 1.15rem; border-radius: 9999px; border: 1.5px solid rgba(245,244,240,.3); display: inline-flex; align-items: center; justify-content: center; font-size: .65rem; font-family: 'JetBrains Mono', monospace; color: #A8A29E; }
+        .fm-onb-step.is-done { color: #A8A29E; border-color: rgba(198,166,100,.25); }
+        .fm-onb-step.is-done .fm-onb-label { text-decoration: line-through; text-decoration-color: rgba(168,162,158,.6); }
+        .fm-onb-step.is-done .fm-onb-check { background: #C6A664; border-color: #C6A664; color: #09090B; }
+        .fm-onb-label { min-width: 0; line-height: 1.2; }
+        .fm-empty-btn { margin-top: .75rem; }
+        .fm-install-offer { position: fixed; z-index: 40; left: calc(1rem + env(safe-area-inset-left, 0px)); right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); max-width: 24rem; padding: .9rem 1rem; border-radius: 1rem; background: #18181B; border: 1px solid rgba(198,166,100,.4); box-shadow: 0 20px 40px rgba(0,0,0,.5); display: flex; align-items: flex-start; gap: .75rem; }
+        @media (min-width: 640px) { .fm-install-offer { right: auto; left: calc(1.25rem + env(safe-area-inset-left, 0px)); bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); } }
+        .fm-install-offer.hidden, .fm-onb.hidden, .fm-install-go.hidden { display: none; }
+        .fm-install-offer p { margin: 0; font-size: .8rem; line-height: 1.35; color: #D6D3D1; }
+        .fm-install-offer p strong { color: #F5F4F0; font-weight: 600; }
+        .fm-install-actions { display: flex; gap: .5rem; margin-top: .6rem; }
+        .fm-install-go { padding: .45rem .9rem; border-radius: .5rem; background: #C6A664; color: #09090B; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+        .fm-install-go:hover { background: #D4BA82; }
+        .fm-install-later { padding: .45rem .7rem; border-radius: .5rem; border: 1px solid rgba(245,244,240,.2); color: #D6D3D1; font-size: .7rem; font-weight: 500; background: transparent; }
+        .fm-install-later:hover { color: #F5F4F0; border-color: rgba(198,166,100,.5); }
         /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on iOS only */
         @supports (-webkit-touch-callout: none) {
             input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
@@ -105,6 +135,20 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
             <p class="text-sm text-stone-300">New to Foster Method? <button type="button" onclick="document.getElementById('getting-started').scrollIntoView({behavior:'smooth'}); document.getElementById('getting-started-content').classList.remove('hidden');" class="text-gold-400 hover:underline">See the quick start</button></p>
             <button type="button" id="dismiss-intro-btn" aria-label="Dismiss welcome banner" class="shrink-0 px-2.5 py-1 rounded-lg border border-alabaster-100/20 text-stone-300 hover:text-alabaster-100 hover:border-gold-400/50 text-xs font-medium whitespace-nowrap">Dismiss &times;</button>
+        </div>
+    </div>
+
+    <div id="fm-onboarding" role="region" aria-label="Getting set up" class="fm-onb hidden">
+        <div class="fm-onb-inner">
+            <div class="fm-onb-head">
+                <span class="fm-onb-kicker">Get set up · <b id="fm-onb-count">0 of 3</b> done</span>
+                <button type="button" id="fm-onb-close" aria-label="Hide setup steps" class="fm-onb-x">Hide &times;</button>
+            </div>
+            <ol class="fm-onb-steps">
+                <li><button type="button" class="fm-onb-step" data-step="targets"><span class="fm-onb-check" aria-hidden="true">1</span><span class="fm-onb-label">Set your targets</span></button></li>
+                <li><button type="button" class="fm-onb-step" data-step="meal"><span class="fm-onb-check" aria-hidden="true">2</span><span class="fm-onb-label">Log one meal</span></button></li>
+                <li><button type="button" class="fm-onb-step" data-step="install"><span class="fm-onb-check" aria-hidden="true">3</span><span class="fm-onb-label" id="fm-onb-install-label">Install the app</span></button></li>
+            </ol>
         </div>
     </div>
 
@@ -493,7 +537,7 @@
                             <h4 class="text-xs font-mono-num uppercase tracking-[0.2em] text-stone-400">Today's Entries</h4>
                             <button type="button" id="save-as-meal-btn" class="text-xs px-2 py-1 rounded bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 border border-gold-400/40">Save as Meal</button>
                         </div>
-                        <div id="logged-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"><div class="p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400">No meals logged for this day.</div></div>
+                        <div id="logged-items-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"><div id="fm-empty-ledger" class="p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400"><div>No meals logged for this day.</div><button type="button" onclick="fmGoTo('food-search')" class="fm-empty-btn px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 text-xs font-semibold border border-gold-400/40">Search foods to log a meal</button></div></div>
                     </div>
                     <div class="pt-4 border-t border-alabaster-100/10">
                         <h4 class="text-xs font-mono-num uppercase tracking-[0.2em] text-stone-400 mb-2">Daily Note</h4>
@@ -570,6 +614,7 @@
                     </div>
                     <div id="rest-timer" class="text-2xl font-mono-num text-gold-400"></div>
                 </div>
+                                <div id="fm-empty-session" class="hidden mb-4 p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400"><div>No sessions logged yet. Add an exercise, then save your sets.</div><button type="button" onclick="fmGoTo('workout-exercise')" class="fm-empty-btn px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 text-xs font-semibold border border-gold-400/40">Add your first exercise</button></div>
                                 <div id="active-exercises" class="space-y-4 mb-4"></div>
                 <div id="today-workout-list" class="space-y-2 text-sm"></div>
                 <div id="workout-status" class="text-xs text-gold-400 mt-2"></div>
@@ -631,6 +676,7 @@
                 <span id="view-date-label-body" class="text-gold-400 font-medium"></span>
                 <button type="button" class="view-today-btn text-xs text-stone-300 hover:text-alabaster-100">Back to today</button>
             </div>
+            <div id="fm-empty-body" class="hidden mb-6 p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400"><div>No body stats yet. Log today's weight to start your trend.</div><button type="button" onclick="fmGoTo('input-weight-log')" class="fm-empty-btn px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 text-xs font-semibold border border-gold-400/40">Log today's weight</button></div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-5 rounded-2xl bg-obsidian-900 border border-alabaster-100/10 p-6 sm:p-8 space-y-5">
                     <h3 class="text-xs uppercase tracking-[0.2em] text-gold-400">Log Today's Weight</h3>
@@ -1999,7 +2045,7 @@
 
                 const listEl = document.getElementById('logged-items-list');
                 if (!items.length) {
-                    listEl.innerHTML = '<div class="p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400">No meals logged for this day.</div>';
+                    listEl.innerHTML = '<div id="fm-empty-ledger" class="p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400"><div>No meals logged for this day.</div><button type="button" onclick="fmGoTo(\'food-search\')" class="fm-empty-btn px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 text-xs font-semibold border border-gold-400/40">Search foods to log a meal</button></div>';
                 } else {
                     listEl.innerHTML = items.map(it => `
                         <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian-950 border border-alabaster-100/10 gap-2">
@@ -3853,6 +3899,155 @@
       for(var j=0;j<m.addedNodes.length;j++)fmNum(m.addedNodes[j]);
     }
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['type']});
+})();
+</script>
+<div id="fm-install-offer" role="dialog" aria-label="Install Foster Method" class="fm-install-offer hidden">
+    <div style="flex:1;min-width:0">
+        <p id="fm-install-text"><strong>Logged.</strong> Install Foster Method to open it in one tap from your home screen.</p>
+        <div class="fm-install-actions">
+            <button type="button" id="fm-install-go" class="fm-install-go">Install</button>
+            <button type="button" id="fm-install-later" class="fm-install-later">Not now</button>
+        </div>
+    </div>
+    <button type="button" id="fm-install-x" aria-label="Dismiss install offer" class="fm-onb-x">&times;</button>
+</div>
+<script>
+// v31: first-run guide strip, empty states, install offer after first log.
+// Reads existing data keys only; its own state lives in fosterfit_onboarding.
+(function () {
+    var OB_KEY = 'fosterfit_onboarding';
+    var ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua);
+    function standalone() {
+        try { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+    }
+    function readJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+    function loadState() {
+        var st = readJSON(OB_KEY, {});
+        if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};
+        if (!st.done || typeof st.done !== 'object') st.done = {};
+        return st;
+    }
+    var state = loadState();
+    var writing = false;
+    function saveState() { writing = true; try { localStorage.setItem(OB_KEY, JSON.stringify(state)); } catch (e) {} writing = false; }
+    function hasTargets() { try { return !!localStorage.getItem('fosterfit_profile_v2'); } catch (e) { return false; } }
+    function hasMeal() {
+        var logs = readJSON('fosterfit_logs_v2', {});
+        if (!logs || typeof logs !== 'object') return false;
+        return Object.keys(logs).some(function (d) { return Array.isArray(logs[d]) && logs[d].length > 0; });
+    }
+    function hasSession() { var w = readJSON('fosterfit_workouts', []); return Array.isArray(w) && w.length > 0; }
+    function hasWeight() { var w = readJSON('fosterfit_weight_v1', []); return Array.isArray(w) && w.length > 0; }
+    function hasMeasurements() { var m = readJSON('fosterfit_measurements', []); return Array.isArray(m) && m.length > 0; }
+    function canPrompt() { return typeof deferredPrompt !== 'undefined' && !!deferredPrompt; }
+
+    window.fmGoTo = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    var hadLogAtLoad = null, offerTimer = null, offerReady = false;
+    function refresh() {
+        if (!document.body) return;
+        var t = hasTargets(), meal = hasMeal(), sess = hasSession(), wt = hasWeight(), meas = hasMeasurements();
+        var inst = standalone();
+        var changed = false;
+        [['targets', t], ['meal', meal], ['install', inst]].forEach(function (p) {
+            if (p[1] && !state.done[p[0]]) { state.done[p[0]] = true; changed = true; }
+        });
+        if (changed) saveState();
+
+        // Guided strip
+        var strip = document.getElementById('fm-onboarding');
+        if (strip) {
+            var n = 0;
+            strip.querySelectorAll('.fm-onb-step').forEach(function (b) {
+                var done = !!state.done[b.dataset.step];
+                if (done) n++;
+                b.classList.toggle('is-done', done);
+                var c = b.querySelector('.fm-onb-check');
+                if (c) c.textContent = done ? '\u2713' : String(['targets', 'meal', 'install'].indexOf(b.dataset.step) + 1);
+                b.setAttribute('aria-label', b.querySelector('.fm-onb-label').textContent + (done ? ' (done)' : ''));
+            });
+            var cnt = document.getElementById('fm-onb-count');
+            if (cnt) cnt.textContent = n + ' of 3';
+            strip.classList.toggle('hidden', !!state.dismissed || n >= 3);
+        }
+
+        // Empty states (ledger one is rendered by updateTrackerUI)
+        var act = document.getElementById('active-exercises');
+        var es = document.getElementById('fm-empty-session');
+        if (es) es.classList.toggle('hidden', sess || !!(act && act.children.length));
+        var eb = document.getElementById('fm-empty-body');
+        if (eb) eb.classList.toggle('hidden', wt || meas);
+
+        // Install offer after the first completed log
+        var anyLog = meal || sess || wt;
+        if (hadLogAtLoad === null) hadLogAtLoad = anyLog;
+        var offer = document.getElementById('fm-install-offer');
+        if (!offer) return;
+        var possible = !inst && !state.installed && (canPrompt() || iosSafari);
+        var show = anyLog && possible && !state.installOfferDismissed;
+        if (!show) { clearTimeout(offerTimer); offerTimer = null; offerReady = false; offer.classList.add('hidden'); return; }
+        if (offerReady) { offer.classList.remove('hidden'); return; }
+        if (offerTimer) return;
+        // First log just happened: let the confirmation toast finish first
+        var delay = hadLogAtLoad ? 0 : 2800;
+        offerTimer = setTimeout(function () { offerTimer = null; offerReady = true; hadLogAtLoad = true; refresh(); }, delay);
+    }
+    var queued = false;
+    function schedule() { if (queued) return; queued = true; setTimeout(function () { queued = false; refresh(); }, 0); }
+    window.fmRefreshFirstRun = schedule;
+
+    // Live updates: every save in the app goes through localStorage
+    try {
+        var proto = Storage.prototype, oSet = proto.setItem, oRem = proto.removeItem, oClr = proto.clear;
+        proto.setItem = function () { var r = oSet.apply(this, arguments); if (this === window.localStorage && !writing) schedule(); return r; };
+        proto.removeItem = function () { var r = oRem.apply(this, arguments); if (this === window.localStorage) schedule(); return r; };
+        proto.clear = function () { var r = oClr.apply(this, arguments); if (this === window.localStorage) { state = loadState(); schedule(); } return r; };
+    } catch (e) {}
+    window.addEventListener('storage', function () { state = loadState(); schedule(); });
+    window.addEventListener('beforeinstallprompt', schedule);
+    window.addEventListener('appinstalled', function () { state.installed = true; state.done.install = true; saveState(); schedule(); });
+
+    function init() {
+        var close = document.getElementById('fm-onb-close');
+        if (close) close.addEventListener('click', function () { state.dismissed = true; saveState(); refresh(); });
+        var strip = document.getElementById('fm-onboarding');
+        if (strip) strip.addEventListener('click', function (e) {
+            var b = e.target.closest('.fm-onb-step');
+            if (!b) return;
+            var step = b.dataset.step;
+            if (step === 'targets') document.getElementById('calculator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            else if (step === 'meal') window.fmGoTo('food-search');
+            else if (step === 'install' && typeof window.showInstallPrompt === 'function') Promise.resolve(window.showInstallPrompt()).then(schedule);
+        });
+        var lbl = document.getElementById('fm-onb-install-label');
+        if (lbl && ios) lbl.textContent = 'Add to Home Screen';
+        if (iosSafari) {
+            var txt = document.getElementById('fm-install-text');
+            if (txt) txt.innerHTML = '<strong>Logged.</strong> Add Foster Method to your home screen: in Safari, tap the Share button, then Add to Home Screen.';
+            var go = document.getElementById('fm-install-go');
+            if (go) go.classList.add('hidden');
+            var later = document.getElementById('fm-install-later');
+            if (later) later.textContent = 'Got it';
+        }
+        function dismissOffer() { state.installOfferDismissed = true; saveState(); refresh(); }
+        document.getElementById('fm-install-later').addEventListener('click', dismissOffer);
+        document.getElementById('fm-install-x').addEventListener('click', dismissOffer);
+        document.getElementById('fm-install-go').addEventListener('click', function () {
+            if (typeof window.showInstallPrompt === 'function') Promise.resolve(window.showInstallPrompt()).then(schedule);
+        });
+        var act = document.getElementById('active-exercises');
+        if (act && window.MutationObserver) new MutationObserver(schedule).observe(act, { childList: true });
+        refresh();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    window.addEventListener('load', schedule);
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7668960e89ec463e9c0fc2e0151923a0&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>

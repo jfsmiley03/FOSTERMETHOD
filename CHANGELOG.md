@@ -3,6 +3,32 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-07 — v31 (`fosterfit-v31`)
+
+First-run experience (backlog **Batch 2**). New visitors get a short guided path through the tools that already exist, and empty sections now say what to do first. No new training or nutrition content, and no change to how existing data is stored.
+
+### Guided first-run strip
+- A slim **Get set up** strip under the welcome banner with three steps: **Set your targets** (scrolls to the Calorie & Macro Calculator), **Log one meal** (scrolls to the Fuel Ledger and focuses food search) and **Install the app** (runs the existing install button flow; on iPhone/iPad it reads "Add to Home Screen" and shows the existing Safari Share → Add to Home Screen hint).
+- Steps check themselves off from data that's already saved: a saved profile (`fosterfit_profile_v2`), any ledger entry (`fosterfit_logs_v2`), or the app running installed/standalone (or the browser's `appinstalled` event). A "N of 3 done" counter shows progress.
+- Progress and dismissal are remembered in a new key, `fosterfit_onboarding`. Once a step is checked it stays checked (deleting your only meal doesn't un-check it). The strip hides when all three are done, or when you tap **Hide ×**.
+- The existing welcome banner is unchanged: it still shows on every visit until dismissed, and the two dismiss independently.
+
+### Empty states
+- **Fuel Ledger:** the "No meals logged for this day." placeholder now has one button, **Search foods to log a meal**, that focuses the food search.
+- **Log Session:** with no saved sets and no exercise in progress, a card reads "No sessions logged yet. Add an exercise, then save your sets." with **Add your first exercise** (focuses the Exercise field).
+- **Body Trends:** with no weight or measurement entries, a card reads "No body stats yet. Log today's weight to start your trend." with **Log today's weight** (focuses the weight field).
+- They update live: they disappear as soon as data is saved and come back if it's removed (including after import or cloud load).
+
+### Install offer after the first log
+- After the first saved meal, set or weight entry, a small card offers **Install** using the existing deferred install prompt (the same handler as the hero button), with **Not now** / × to dismiss. It waits about 3 seconds after the first log so it doesn't cover the confirmation toast.
+- It only appears when installing is actually possible: the browser has offered an install prompt, or it's iOS Safari (where it shows the one-line Share → Add to Home Screen hint instead of a button). Never when already running as an installed app. Dismissal is remembered in `fosterfit_onboarding`.
+
+### Other
+- Tested in headless Chromium at 390×844 (phone), 1366×900 (desktop), iPhone Safari and iPhone standalone emulation: fresh profile shows the strip and all three empty states with no console errors; logging a meal, saving a set and adding a weight checks steps off and clears empty states; dismissals survive reload; daily volume chart, sync modal and welcome banner still work.
+- Cloudflare Web Analytics beacon untouched; desktop keeps the hamburger menu.
+- Service worker cache bumped to `fosterfit-v31` so installed PWAs refresh.
+- Backlog: Batch 2 (first-run experience) complete. Batch 3 (sharing/search basics) is next.
+
 ## 2026-12-07 — v30 (`fosterfit-v30`)
 
 Daily volume chart, a sync passphrase that survives reloads, and cleanup/security headers (backlog batch 1, plus the daily-volume bug-fix request).
