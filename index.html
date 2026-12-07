@@ -184,14 +184,22 @@
                 <h3 class="text-sm font-semibold text-alabaster-100">Sync across devices</h3>
                 <button type="button" onclick="document.getElementById('sync-modal').classList.add('hidden')" class="text-stone-400 hover:text-alabaster-100 text-xs">Close</button>
             </div>
-            <p class="text-xs text-stone-400">A unique passphrase is generated for you. Save it. The same passphrase on another device will load your data. If you lose it, the data cannot be recovered.</p>
-            <div class="flex gap-2">
-                <input id="sync-passphrase" aria-label="Sync passphrase" type="text" class="flex-1 px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-sm font-mono text-alabaster-100" placeholder="Passphrase">
-                <button type="button" id="sync-copy-btn" class="px-3 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-xs text-alabaster-100">Copy</button>
+            <p class="text-xs text-stone-400">This device has its own passphrase, created once and remembered here. Copy it and keep it somewhere safe. Your data is encrypted with it before upload, so if you lose it, the cloud copy cannot be recovered.</p>
+            <div>
+                <label for="sync-passphrase" class="block text-xs font-semibold text-alabaster-100 mb-1.5">This device's passphrase</label>
+                <div class="flex gap-2">
+                    <input id="sync-passphrase" type="text" readonly class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-sm font-mono text-alabaster-100 select-all" onclick="this.select()">
+                    <button type="button" id="sync-copy-btn" class="px-3 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-xs text-alabaster-100">Copy</button>
+                </div>
             </div>
-            <div class="flex gap-2">
-                <button type="button" id="sync-push-btn" class="flex-1 py-2.5 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-semibold">Save to cloud</button>
-                <button type="button" id="sync-pull-btn" class="flex-1 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-alabaster-100 text-xs font-semibold">Load from cloud</button>
+            <button type="button" id="sync-push-btn" class="w-full py-2.5 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-semibold">Save to cloud</button>
+            <div class="pt-4 border-t border-alabaster-100/10 space-y-2">
+                <h4 class="text-xs font-semibold text-alabaster-100">Load from another device</h4>
+                <p class="text-xs text-stone-400">Paste the passphrase from your other device and tap Load. Its saved data replaces the data on this device, and this device then uses that passphrase too, so both stay in sync.</p>
+                <div class="flex gap-2">
+                    <input id="sync-load-passphrase" aria-label="Passphrase from another device" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-sm font-mono text-alabaster-100" placeholder="Paste passphrase">
+                    <button type="button" id="sync-pull-btn" class="px-4 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-alabaster-100 text-xs font-semibold">Load</button>
+                </div>
             </div>
             <p id="sync-status" class="text-xs text-stone-400 min-h-[1rem]"></p>
         </div>
@@ -569,8 +577,17 @@
                     <h4 class="text-xs font-mono-num uppercase tracking-[0.18em] text-stone-400 mb-3">Progress</h4>
                     <div id="workout-progress" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"><div class="text-stone-400 col-span-full">Log a few sessions to see progress.</div></div>
                     <div class="mt-4">
-                        <h5 class="text-xs font-mono-num uppercase tracking-[0.18em] text-stone-400 mb-2">Weekly Volume (all time)</h5>
-                        <canvas id="volume-chart" height="100" class="w-full"></canvas>
+                        <div class="flex items-center justify-between mb-2">
+                            <h5 class="text-xs font-mono-num uppercase tracking-[0.18em] text-stone-400">Daily Volume</h5>
+                            <select id="volume-range" aria-label="Daily volume range" class="px-2 py-1 rounded bg-obsidian-950 border border-alabaster-100/15 text-xs text-alabaster-100" onchange="drawVolumeChart()">
+                                <option value="14">14 days</option>
+                                <option value="30" selected>30 days</option>
+                                <option value="90">90 days</option>
+                            </select>
+                        </div>
+                        <canvas id="volume-chart" height="120" class="w-full touch-none" aria-label="Training volume per day" role="img"></canvas>
+                        <div id="volume-detail" class="text-xs text-alabaster-100 font-mono-num mt-1 min-h-[1rem]"></div>
+                        <div id="volume-summary" class="text-xs text-stone-400 mt-1"></div>
                     </div>
                     <div class="mt-4">
                         <div class="flex items-center justify-between mb-2">
@@ -2771,16 +2788,26 @@
                 return Array.from(arr).map(b => chars[b % chars.length]).join('');
             }
 
+            const SYNC_PASS_KEY = 'fosterfit_sync_passphrase';
+            function getDevicePassphrase() {
+                let pass = '';
+                try { pass = localStorage.getItem(SYNC_PASS_KEY) || ''; } catch {}
+                if (!pass) {
+                    pass = generatePassphrase();
+                    try { localStorage.setItem(SYNC_PASS_KEY, pass); } catch {}
+                }
+                return pass;
+            }
+
             document.getElementById('sync-btn')?.addEventListener('click', () => {
-                const input = document.getElementById('sync-passphrase');
-                if (!input.value) input.value = generatePassphrase();
+                document.getElementById('sync-passphrase').value = getDevicePassphrase();
                 document.getElementById('sync-modal').classList.remove('hidden');
                 document.getElementById('sync-status').textContent = '';
             });
 
             document.getElementById('sync-copy-btn')?.addEventListener('click', () => {
-                const val = document.getElementById('sync-passphrase').value;
-                if (!val) return;
+                const val = getDevicePassphrase();
+                document.getElementById('sync-passphrase').value = val;
                 navigator.clipboard.writeText(val).then(() => {
                     document.getElementById('sync-status').textContent = 'Passphrase copied. Save it somewhere safe.';
                 }).catch(() => {
@@ -2840,7 +2867,8 @@
             }
 
             document.getElementById('sync-push-btn')?.addEventListener('click', async () => {
-                const pass = document.getElementById('sync-passphrase').value.trim();
+                const pass = getDevicePassphrase();
+                document.getElementById('sync-passphrase').value = pass;
                 const status = document.getElementById('sync-status');
                 if (!pass || pass.length < 6) { status.textContent = 'Passphrase must be at least 6 characters'; return; }
                 status.textContent = 'Encrypting and saving…';
@@ -2867,7 +2895,7 @@
                         const txt = await res.text().catch(() => '');
                         throw new Error('Save failed (' + res.status + ') ' + txt);
                     }
-                    status.textContent = 'Saved. Use the same passphrase on your other device.';
+                    status.textContent = 'Saved. On your other device, paste this passphrase under Load from another device.';
                     showToast('Synced to cloud');
                 } catch (err) {
                     console.error(err);
@@ -2880,10 +2908,14 @@
                 }
             });
 
+            document.getElementById('sync-load-passphrase')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sync-pull-btn')?.click(); }
+            });
             document.getElementById('sync-pull-btn')?.addEventListener('click', async () => {
-                const pass = document.getElementById('sync-passphrase').value.trim();
+                const pass = (document.getElementById('sync-load-passphrase')?.value || '').trim();
                 const status = document.getElementById('sync-status');
-                if (!pass || pass.length < 6) { status.textContent = 'Passphrase must be at least 6 characters'; return; }
+                if (!pass) { status.textContent = 'Paste the passphrase from your other device first.'; return; }
+                if (pass.length < 6) { status.textContent = 'Passphrase must be at least 6 characters'; return; }
                 status.textContent = 'Loading…';
                 try {
                     const { storageKey, cryptoKey } = await deriveKeys(pass);
@@ -2895,6 +2927,8 @@
                     const cipher = buf.slice(12);
                     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, cipher);
                     const data = JSON.parse(new TextDecoder().decode(plain));
+                    if (!confirm('Replace the data on this device with the data saved under this passphrase?')) { status.textContent = 'Load cancelled. Nothing changed.'; return; }
+                    try { localStorage.setItem(SYNC_PASS_KEY, pass); } catch {}
                     applySyncData(data);
                 } catch (err) {
                     console.error(err);
@@ -3423,7 +3457,7 @@
             const el = document.getElementById('workout-progress');
             if (!el) return;
             const log = JSON.parse(localStorage.getItem('fosterfit_workouts') || '[]');
-            if (!log.length) { el.innerHTML = '<div class="text-stone-400 col-span-full">Log a few sessions to see progress.</div>'; return; }
+            if (!log.length) { el.innerHTML = '<div class="text-stone-400 col-span-full">Log a few sessions to see progress.</div>'; drawVolumeChart(log); return; }
             const days = new Set(log.map(s => s.date)).size;
             const totalSets = log.length;
             const totalVolume = log.reduce((a, s) => a + (s.weight * s.reps), 0);
@@ -3446,48 +3480,122 @@
             `;
             drawVolumeChart(log);
         }
+        let fmVolBars = [];
         function drawVolumeChart(log) {
             const canvas = document.getElementById('volume-chart');
-            if (!canvas || !log.length) return;
-            const weeks = {};
+            const detail = document.getElementById('volume-detail');
+            const summary = document.getElementById('volume-summary');
+            if (!canvas) return;
+            if (!Array.isArray(log)) { try { log = JSON.parse(localStorage.getItem('fosterfit_workouts') || '[]'); } catch { log = []; } }
+            let unit = 'lb';
+            try { unit = (JSON.parse(localStorage.getItem('fosterfit_profile_v2') || '{}').unit === 'metric') ? 'kg' : 'lb'; } catch {}
+            const byDay = {};
             log.forEach(s => {
-                const d = new Date(s.date + 'T00:00:00');
-                const weekStart = new Date(d);
-                weekStart.setDate(d.getDate() - d.getDay());
-                const key = fmDateKey(weekStart);
-                weeks[key] = (weeks[key] || 0) + (s.weight * s.reps);
+                if (!s || !s.date) return;
+                const v = (Number(s.weight) || 0) * (Number(s.reps) || 0);
+                const d = byDay[s.date] || (byDay[s.date] = { vol: 0, sets: 0 });
+                d.vol += v; d.sets += 1;
             });
-            const sorted = Object.entries(weeks).sort((a,b) => a[0].localeCompare(b[0]));
-            const values = sorted.map(([,v]) => Math.round(v));
-            if (!values.length) return;
-
+            if (!log.length) {
+                canvas.style.display = 'none';
+                fmVolBars = [];
+                if (detail) detail.textContent = '';
+                if (summary) summary.textContent = 'Save a set in Log Session to see your volume per day (weight × reps).';
+                return;
+            }
+            canvas.style.display = '';
+            const rangeSel = document.getElementById('volume-range');
+            const n = parseInt(rangeSel && rangeSel.value, 10) || 30;
+            const days = [];
+            const cur = new Date(); cur.setHours(12, 0, 0, 0);
+            cur.setDate(cur.getDate() - (n - 1));
+            for (let i = 0; i < n; i++) {
+                const key = fmDateKey(cur);
+                const d = byDay[key];
+                days.push({ key, date: new Date(cur), vol: d ? Math.round(d.vol) : 0, sets: d ? d.sets : 0 });
+                cur.setDate(cur.getDate() + 1);
+            }
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
-            const cssWidth = Math.max(canvas.offsetWidth || 300, 280);
-            const cssHeight = 100;
-
+            const cssWidth = Math.max(canvas.parentElement ? canvas.parentElement.clientWidth : 0, canvas.offsetWidth || 0, 260);
+            const cssHeight = 120;
             canvas.width = Math.round(cssWidth * dpr);
             canvas.height = Math.round(cssHeight * dpr);
-            canvas.style.width = cssWidth + 'px';
+            canvas.style.width = '100%';
             canvas.style.height = cssHeight + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, cssWidth, cssHeight);
-
-            const max = Math.max(...values, 1);
-            const gap = 4;
-            const barW = Math.max(6, (cssWidth - 40 - (values.length - 1) * gap) / values.length);
-
-            values.forEach((v, i) => {
-                const bh = (v / max) * (cssHeight - 30);
-                const x = 20 + i * (barW + gap);
-                const y = cssHeight - 20 - bh;
-                ctx.fillStyle = '#c9a84c';
-                ctx.fillRect(x, y, barW, bh);
+            const fmtShort = d => (d.getMonth() + 1) + '/' + d.getDate();
+            const fmtNum = v => v >= 10000 ? (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'k' : v.toLocaleString();
+            const max = Math.max(...days.map(d => d.vol), 1);
+            const padL = 4, padR = 4, top = 16, bottom = 20;
+            const plotW = cssWidth - padL - padR, plotH = cssHeight - top - bottom;
+            const slot = plotW / n;
+            const gap = slot > 8 ? 2 : 1;
+            const barW = Math.max(1, slot - gap);
+            fmVolBars = [];
+            const sel = canvas._fmSel;
+            ctx.strokeStyle = 'rgba(245,242,235,0.12)';
+            ctx.beginPath(); ctx.moveTo(padL, top + plotH + 0.5); ctx.lineTo(cssWidth - padR, top + plotH + 0.5); ctx.stroke();
+            days.forEach((d, i) => {
+                const x = padL + i * slot + gap / 2;
+                fmVolBars.push({ x0: padL + i * slot, x1: padL + (i + 1) * slot, day: d });
+                if (!d.vol) {
+                    ctx.fillStyle = 'rgba(245,242,235,0.10)';
+                    ctx.fillRect(x, top + plotH - 2, barW, 2);
+                    return;
+                }
+                const bh = Math.max(2, (d.vol / max) * plotH);
+                ctx.fillStyle = (sel === d.key) ? '#e8cf7a' : '#c9a84c';
+                ctx.fillRect(x, top + plotH - bh, barW, bh);
             });
-
             ctx.fillStyle = '#a8a29e';
-            ctx.font = '11px sans-serif';
-            ctx.fillText('All-time weekly volume', 10, 14);
+            ctx.font = '10px sans-serif';
+            ctx.textBaseline = 'alphabetic';
+            ctx.textAlign = 'left';
+            ctx.fillText('Peak ' + fmtNum(max) + ' ' + unit, padL, 11);
+            const labelEvery = Math.max(1, Math.ceil(n / Math.max(3, Math.floor(plotW / 44))));
+            for (let i = n - 1; i >= 0; i -= labelEvery) {
+                const cx = padL + i * slot + slot / 2;
+                ctx.textAlign = i === n - 1 ? 'right' : (i === 0 ? 'left' : 'center');
+                const tx = i === n - 1 ? cssWidth - padR : (i === 0 ? padL : cx);
+                ctx.fillText(i === n - 1 ? 'Today' : fmtShort(days[i].date), tx, cssHeight - 5);
+            }
+            ctx.textAlign = 'left';
+            const trained = days.filter(d => d.vol > 0);
+            const fmtLong = d => d.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+            const showDetail = d => {
+                if (!detail) return;
+                detail.textContent = d.vol ? fmtLong(d) + ' · ' + d.vol.toLocaleString() + ' ' + unit + ' · ' + d.sets + ' set' + (d.sets === 1 ? '' : 's') : fmtLong(d) + ' · rest day';
+            };
+            const selDay = days.find(d => d.key === sel);
+            if (selDay) showDetail(selDay);
+            else if (detail) detail.textContent = trained.length ? 'Tap a bar for that day\'s total.' : '';
+            if (summary) {
+                if (!trained.length) {
+                    summary.textContent = 'No sets logged in the last ' + n + ' days.';
+                } else {
+                    const last = trained[trained.length - 1];
+                    const avg = Math.round(trained.reduce((a, d) => a + d.vol, 0) / trained.length);
+                    const pct = avg ? Math.round((last.vol - avg) / avg * 100) : 0;
+                    const label = last.key === days[n - 1].key ? 'Today' : 'Last session (' + fmtShort(last.date) + ')';
+                    summary.textContent = label + ': ' + last.vol.toLocaleString() + ' ' + unit + (trained.length > 1 ? ' · ' + (pct >= 0 ? '+' : '') + pct + '% vs ' + avg.toLocaleString() + ' avg' : '') + ' · ' + trained.length + ' training day' + (trained.length === 1 ? '' : 's') + ' in ' + n + ' days';
+                }
+            }
+            if (!canvas._fmBound) {
+                canvas._fmBound = true;
+                const pick = (ev) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const scale = rect.width ? (canvas.width / (window.devicePixelRatio || 1)) / rect.width : 1;
+                    const x = (ev.clientX - rect.left) * scale;
+                    const b = fmVolBars.find(b => x >= b.x0 && x < b.x1);
+                    if (!b) return;
+                    canvas._fmSel = b.day.key;
+                    drawVolumeChart();
+                };
+                canvas.addEventListener('pointerdown', pick);
+                canvas.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' || ev.buttons) pick(ev); });
+            }
         }
         function getRoutines() {
             try { return JSON.parse(localStorage.getItem('fosterfit_routines') || '[]'); } catch { return []; }
@@ -3747,6 +3855,6 @@
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['type']});
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63b49deead67bc5',t:'MTc5NjIyNDU0Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63b49deead67bc5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7668960e89ec463e9c0fc2e0151923a0&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7668960e89ec463e9c0fc2e0151923a0&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
 </body></html>

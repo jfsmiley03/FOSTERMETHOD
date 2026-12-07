@@ -1,6 +1,6 @@
 // Foster Method service worker.
 // BUMP `CACHE` ON EVERY CHANGE to any shipped file so installed PWAs pick up the update.
-const CACHE = 'fosterfit-v29';
+const CACHE = 'fosterfit-v30';
 // Google Fonts live in their own long-lived cache so a version bump doesn't throw the fonts away.
 const FONT_CACHE = 'fosterfit-fonts-v1';
 const SHELL = [

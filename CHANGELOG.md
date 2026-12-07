@@ -3,6 +3,30 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-07 — v30 (`fosterfit-v30`)
+
+Daily volume chart, a sync passphrase that survives reloads, and cleanup/security headers (backlog batch 1, plus the daily-volume bug-fix request).
+
+### Daily volume chart (replaces the weekly chart)
+- The **Weekly Volume (all time)** chart in Log Session → Progress is now **Daily Volume**: one bar per calendar day (weight × reps of every saved set that day).
+- Range picker: 14, 30 (default) or 90 days, ending today. Rest days show as a faint baseline tick instead of a gap, so spacing stays honest.
+- Readable phone labels (about one date every 44 px, with "Today" on the right) and a "Peak" value at the top.
+- Tap (or hover on desktop) a bar to see that day's total and set count, e.g. "Mon, Dec 7 · 4,320 lb · 4 sets", or "rest day".
+- Summary line: today's (or the last session's) volume vs. the average of training days in the range, and how many training days are in the range. Units follow the profile (lb/kg).
+- Empty state: with no saved sets, the chart is hidden and a one-line next step is shown. If the log is emptied, the chart now clears instead of showing stale bars. Workout data and storage format are unchanged.
+
+### Sync passphrase rework
+- **This device's passphrase is now remembered** (`fosterfit_sync_passphrase` in local storage). Before, it was regenerated on every page load, so "Save to cloud" after a reload silently saved under a brand-new passphrase. A new one is generated only if none is stored.
+- The passphrase field is **read-only** with the existing Copy button. **Save to cloud always uses the stored device passphrase.**
+- New **Load from another device** area with its own input and Load button (Enter works too). It asks before replacing this device's data, and on a successful load that passphrase becomes this device's passphrase, so later saves go to the same place.
+- Encryption (AES-GCM), key derivation (SHA-256 storage key + PBKDF2 100k) and the sync.fostermethod.com protocol are unchanged, so data saved with older passphrases still loads by pasting the old passphrase into Load.
+- Help text updated. Tested end to end on a phone-sized viewport: save, reload (same passphrase), load on a fresh profile with a pasted passphrase (passphrase adopted, data restored), then save from the second device.
+
+### Cleanup and security
+- Removed the leftover Cloudflare challenge-platform script and its hidden 1×1 iframe from the end of index.html. The Cloudflare Web Analytics beacon is untouched.
+- New root `_headers` file: `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` (frame protection only; no script/style CSP, so inline scripts are unaffected).
+- Service worker cache bumped to `fosterfit-v30` so installed PWAs refresh.
+
 ## 2026-12-06 — v29 (`fosterfit-v29`)
 
 Training-tool polish: faster entry from a phone keyboard, an honest plate calculator, and no more silently wiped sessions.
