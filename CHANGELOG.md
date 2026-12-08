@@ -3,6 +3,23 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-08 — v34 (`fosterfit-v34`)
+
+Sharing and search basics (backlog **Batch 3**). Links to fostermethod.com now show a proper title and description when shared, and search engines get a canonical URL, a sitemap and structured data. No change to the app itself, its content, or how data is stored.
+
+### Link previews (Open Graph and Twitter/X cards)
+- Kept the existing `og:title` and `og:description`, and added `og:type` (website), `og:url` (https://fostermethod.com/) and `og:site_name` (Foster Method).
+- Added Twitter/X card tags (`twitter:card`, `twitter:title`, `twitter:description`) reusing the same title and description.
+- `twitter:card` is `summary` for now, because there is no share image yet. A large-image card with no image shows poorly.
+- **Not yet added:** `og:image` and `twitter:image`. A 1200×630 `og-image.png` has been made but isn't in the repo yet (the connector only writes text files). Once it is uploaded to the repo root, add `og:image` / `twitter:image` pointing to `https://fostermethod.com/og-image.png` and switch `twitter:card` to `summary_large_image`.
+
+### Search basics
+- Added `<link rel="canonical" href="https://fostermethod.com/">` so search engines treat one URL as the main one.
+- Added a `WebApplication` JSON-LD block (name, URL, description, `HealthApplication`, runs in any browser, free: price 0 USD) so search engines know what the site is.
+- New `robots.txt` (allow everything, points to the sitemap) and `sitemap.xml` (the home page, lastmod 2026-12-08), both in the repo root. They are not added to the service worker's offline list, since the app doesn't need them offline.
+
+Backlog: Batch 3 shipped except the og:image tags (waiting on image upload). All three approved batches otherwise complete.
+
 ## 2026-12-07 — v33 (`fosterfit-v33`)
 
 ### Copy Previous now starts the session automatically
