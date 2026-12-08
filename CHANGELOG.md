@@ -3,6 +3,21 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-08 — v37 (`fosterfit-v37`)
+
+Three small improvements to existing features. No new features, no new content, and no change to the `fosterfit_workouts` format.
+
+### Improved: exercises you add in Log Session survive a reload
+- Exercises (and any weight/reps you typed but haven't saved yet) used to disappear if you reloaded the page before saving a set. They are now kept in a small companion key, `fosterfit_active_exercises`, while a session is running.
+- Restored on load only when a session is active. Cleared when you tap Stop Session. Adding an exercise, Copy Previous, Load Day and Load Routine still auto-start the session.
+
+### Improved: water no longer adds rows to the meal ledger
+- The +8 oz / +16 oz buttons now only add to the water total. They keep one hidden per-day tally instead of a 0-calorie "Water" row each tap.
+- Days that already have old "Water (+8 oz)" rows keep their correct water totals; those rows are now hidden from the ledger. Stored format of `fosterfit_logs_v2` is unchanged.
+
+### Improved: bigger tap targets on phones
+- "Where to buy →" links, the footer links and the "Manual TDEE override" / "Auto-start after save" checkbox rows now have roughly 44 px tall hit areas, via an invisible extension. Their look and layout are unchanged.
+
 ## 2026-12-08 — v36 (`fosterfit-v36`)
 
 Small fixes to Body Measurements and the backup reminder. No new features, no new content, and no change to how data is stored.

@@ -108,6 +108,9 @@
         @supports (-webkit-touch-callout: none) {
             input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
         }
+        /* Larger tap areas on small links/checkboxes without changing how they look */
+        .tap44{position:relative}
+        .tap44::after{content:'';position:absolute;top:-14px;bottom:-14px;left:-6px;right:-6px}
     </style>
 </head>
 <body class="bg-obsidian-950 text-alabaster-100 antialiased selection:bg-gold-400 selection:text-obsidian-950">
@@ -415,7 +418,7 @@
                             </div>
                         </div>
                         <div class="p-4 rounded-xl bg-obsidian-950/60 border border-alabaster-100/10">
-                            <label class="flex items-center gap-2 text-xs text-stone-300"><input type="checkbox" id="manual-tdee-toggle" class="rounded border-alabaster-100/30" onchange="document.getElementById('input-manual-tdee').style.display = this.checked ? 'block' : 'none';"> Manual TDEE override</label>
+                            <label class="tap44 flex items-center gap-2 text-xs text-stone-300"><input type="checkbox" id="manual-tdee-toggle" class="rounded border-alabaster-100/30" onchange="document.getElementById('input-manual-tdee').style.display = this.checked ? 'block' : 'none';"> Manual TDEE override</label>
                             <input id="input-manual-tdee" aria-label="Known TDEE in calories per day" type="number" min="1200" max="6000" placeholder="Enter known TDEE" class="mt-2 w-full px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-alabaster-100/15 focus:border-gold-400 focus:outline-none text-sm font-mono-num text-alabaster-100" style="display:none;">
                         </div>
                     </div>
@@ -639,7 +642,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <label for="rest-default" class="text-xs text-stone-400">Default rest (seconds):</label>
                         <input id="rest-default" type="number" min="30" max="300" step="15" value="90" class="w-16 px-2 py-1 rounded bg-obsidian-900 border border-alabaster-100/15 text-xs font-mono-num text-alabaster-100" onchange="localStorage.setItem('fosterfit_rest_default', this.value)">
-                        <label class="flex items-center gap-1 text-xs text-stone-400 ml-2">
+                        <label class="tap44 flex items-center gap-1 text-xs text-stone-400 ml-2">
                             <input type="checkbox" id="rest-auto" class="rounded" onchange="localStorage.setItem('fosterfit_rest_auto', this.checked)"> Auto-start after save
                         </label>
                     </div>
@@ -981,15 +984,15 @@
                 <div><span class="text-sm font-bold tracking-[0.24em] text-alabaster-100 block">FOSTER METHOD</span></div>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-stone-400">
-                <a href="#calculator" data-nav-target="#calculator" class="hover:text-gold-400 transition-colors">Targets</a>
-                <a href="#tracker" data-nav-target="#tracker" class="hover:text-gold-400 transition-colors">Nutrition</a>
-                <a href="#workout-log" data-nav-target="#workout-log" class="hover:text-gold-400 transition-colors">Training</a>
-                <a href="#weight" data-nav-target="#weight" class="hover:text-gold-400 transition-colors">Progress</a>
-                <a href="#meal-plans" data-nav-target="#meal-plans" class="hover:text-gold-400 transition-colors">Meals</a>
-				<a href="#workouts" data-nav-target="#workouts" class="hover:text-gold-400 transition-colors">Programs</a>
-                <a href="#guides" data-nav-target="#guides" class="hover:text-gold-400 transition-colors">Principles</a>
-                <a href="#supplements" data-nav-target="#supplements" class="hover:text-gold-400 transition-colors">Supplements</a>
-                <a href="https://www.instagram.com/Foster_Fit/" target="_blank" rel="noopener noreferrer" class="text-gold-400 font-semibold hover:underline">@Foster_Fit →</a>
+                <a href="#calculator" data-nav-target="#calculator" class="tap44 hover:text-gold-400 transition-colors">Targets</a>
+                <a href="#tracker" data-nav-target="#tracker" class="tap44 hover:text-gold-400 transition-colors">Nutrition</a>
+                <a href="#workout-log" data-nav-target="#workout-log" class="tap44 hover:text-gold-400 transition-colors">Training</a>
+                <a href="#weight" data-nav-target="#weight" class="tap44 hover:text-gold-400 transition-colors">Progress</a>
+                <a href="#meal-plans" data-nav-target="#meal-plans" class="tap44 hover:text-gold-400 transition-colors">Meals</a>
+				<a href="#workouts" data-nav-target="#workouts" class="tap44 hover:text-gold-400 transition-colors">Programs</a>
+                <a href="#guides" data-nav-target="#guides" class="tap44 hover:text-gold-400 transition-colors">Principles</a>
+                <a href="#supplements" data-nav-target="#supplements" class="tap44 hover:text-gold-400 transition-colors">Supplements</a>
+                <a href="https://www.instagram.com/Foster_Fit/" target="_blank" rel="noopener noreferrer" class="tap44 text-gold-400 font-semibold hover:underline">@Foster_Fit →</a>
                 <p class="text-xs text-stone-400 text-center max-w-2xl mx-auto leading-relaxed pt-4">Foster Method offers estimates and general guidance for educational purposes. It isn't medical advice. Please consult a qualified professional before changing your nutrition or training, particularly if you have a medical condition or are under 18.</p>
             </div>
         </div>
@@ -1871,6 +1874,8 @@
                 return viewDate || getTodayDateString();
             }
 
+            // Water-only rows (old '+8 oz' entries and the new daily tally) count toward water, never the ledger
+            function isWaterOnly(i) { return !!i && i.water > 0 && !i.calories && !i.p && !i.c && !i.f && !i.fiber; }
             function getTodayItems() {
                 const d = getActiveDate();
                 if (!logs[d]) logs[d] = [];
@@ -1943,7 +1948,10 @@
             if (water16) water16.addEventListener('click', () => addWater(16));
             function addWater(oz) {
                 const items = getTodayItems();
-                items.push({ id: Date.now()+Math.random(), name: `Water (+${oz} oz)`, p:0, c:0, f:0, fiber:0, water:oz, calories:0 });
+                // Water only counts toward the water total (one hidden per-day tally; not shown in the meal ledger)
+                let tally = items.find(isWaterOnly);
+                if (tally) tally.water = (tally.water || 0) + oz;
+                else items.push({ id: Date.now()+Math.random(), name: 'Water', p:0, c:0, f:0, fiber:0, water:oz, calories:0 });
                 saveLogs(); updateTrackerUI();
             }
 
@@ -2075,10 +2083,11 @@
                 }
 
                 const listEl = document.getElementById('logged-items-list');
-                if (!items.length) {
+                const ledgerItems = items.filter(i => !isWaterOnly(i));
+                if (!ledgerItems.length) {
                     listEl.innerHTML = '<div id="fm-empty-ledger" class="p-6 rounded-xl bg-obsidian-950/60 border border-dashed border-alabaster-100/15 text-center text-xs text-stone-400"><div>No meals logged for this day.</div><button type="button" onclick="fmGoTo(\'food-search\')" class="fm-empty-btn px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400 text-gold-400 hover:text-obsidian-950 text-xs font-semibold border border-gold-400/40">Search foods to log a meal</button></div>';
                 } else {
-                    listEl.innerHTML = items.map(it => `
+                    listEl.innerHTML = ledgerItems.map(it => `
                         <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian-950 border border-alabaster-100/10 gap-2">
                             <div class="flex-1 min-w-0">
                                 <div class="text-xs font-semibold text-alabaster-100 truncate">${escHtml(it.name)}</div>
@@ -2575,7 +2584,7 @@
                     b.className = act ? 'supp-tab-btn px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.16em] bg-alabaster-100 text-obsidian-950 transition-all' : 'supp-tab-btn px-5 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.16em] bg-obsidian-900 text-stone-400 border border-alabaster-100/15 hover:text-alabaster-100 transition-all';
                 });
                 const cards = supplementsData[key] || supplementsData.performance;
-                document.getElementById('supp-content-grid').innerHTML = cards.map(c => `<article class="rounded-2xl bg-obsidian-900 border border-alabaster-100/10 p-6 sm:p-7 flex flex-col justify-between space-y-4 hover:border-gold-400/35 transition-colors"><div><div class="flex items-center justify-between gap-3 mb-1"><span class="text-xs font-mono-num uppercase tracking-[0.2em] text-stone-300">${c.num}</span>${c.evidence ? `<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-400/15 text-gold-400 border border-gold-400/30 whitespace-nowrap">${c.evidence}</span>` : ''}</div><h3 class="text-lg font-bold text-alabaster-100 mt-1 leading-snug">${c.title}</h3><p class="text-sm text-stone-400 mt-3 leading-relaxed">${c.body}</p></div><div class="pt-3 border-t border-alabaster-100/10 space-y-2"><div class="text-xs font-mono-num text-stone-400">${c.foot}</div><a href="${c.link || '#'}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gold-400 hover:underline">Where to buy →</a></div></article>`).join('');
+                document.getElementById('supp-content-grid').innerHTML = cards.map(c => `<article class="rounded-2xl bg-obsidian-900 border border-alabaster-100/10 p-6 sm:p-7 flex flex-col justify-between space-y-4 hover:border-gold-400/35 transition-colors"><div><div class="flex items-center justify-between gap-3 mb-1"><span class="text-xs font-mono-num uppercase tracking-[0.2em] text-stone-300">${c.num}</span>${c.evidence ? `<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-400/15 text-gold-400 border border-gold-400/30 whitespace-nowrap">${c.evidence}</span>` : ''}</div><h3 class="text-lg font-bold text-alabaster-100 mt-1 leading-snug">${c.title}</h3><p class="text-sm text-stone-400 mt-3 leading-relaxed">${c.body}</p></div><div class="pt-3 border-t border-alabaster-100/10 space-y-2"><div class="text-xs font-mono-num text-stone-400">${c.foot}</div><a href="${c.link || '#'}" target="_blank" rel="noopener noreferrer" class="tap44 text-xs font-semibold text-gold-400 hover:underline">Where to buy →</a></div></article>`).join('');
             }
             document.querySelectorAll('.supp-tab-btn').forEach(b => b.addEventListener('click', () => renderSupplements(b.dataset.supp)));
             renderSupplements('performance');
@@ -3257,6 +3266,27 @@
             return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
         }
         let activeExercises = [];
+        // Keep the in-progress exercise list across reloads while a session is active (separate key; fosterfit_workouts is untouched)
+        const ACTIVE_EX_KEY = 'fosterfit_active_exercises';
+        function persistActiveExercises() {
+            try {
+                if (localStorage.getItem('fosterfit_active_session') && activeExercises.length) localStorage.setItem(ACTIVE_EX_KEY, JSON.stringify(activeExercises));
+                else localStorage.removeItem(ACTIVE_EX_KEY);
+            } catch (e) {}
+        }
+        function restoreActiveExercises() {
+            try {
+                if (!localStorage.getItem('fosterfit_active_session')) { localStorage.removeItem(ACTIVE_EX_KEY); return; }
+                const saved = JSON.parse(localStorage.getItem(ACTIVE_EX_KEY) || '[]');
+                if (!Array.isArray(saved)) return;
+                activeExercises = saved.filter(ex => ex && typeof ex.name === 'string' && Array.isArray(ex.sets) && ex.sets.length).map(ex => ({
+                    name: ex.name,
+                    sets: ex.sets.map(x => ({ weight: x && x.weight != null ? x.weight : '', reps: x && x.reps != null ? x.reps : '', rpe: x && x.rpe != null ? x.rpe : '' })),
+                    lastNote: typeof ex.lastNote === 'string' ? ex.lastNote : ''
+                }));
+                if (activeExercises.length) renderActiveExercises();
+            } catch (e) {}
+        }
 
         let allExerciseNames = [];
         function populateExerciseSuggestions() {
@@ -3362,6 +3392,7 @@
             });
             if (typeof renderActiveExercises === 'function') renderActiveExercises();
             localStorage.setItem('fosterfit_active_session', getLocalDate() + '-' + Date.now().toString().slice(-4));
+            persistActiveExercises();
             const btn = document.getElementById('session-toggle-btn');
             if (btn) btn.textContent = 'Stop Session';
             document.getElementById('workout-log')?.scrollIntoView({ behavior: 'smooth' });
@@ -3387,9 +3418,11 @@
                 const btn = document.getElementById('session-toggle-btn');
                 if (btn) btn.textContent = 'Stop Session';
             }
+            persistActiveExercises();
         }
         function renderActiveExercises() {
             const container = document.getElementById('active-exercises');
+            persistActiveExercises();
             container.innerHTML = activeExercises.map((ex, ei) => `
                 <div class="p-3 rounded-lg bg-obsidian-950 border border-alabaster-100/10">
                     <div class="flex items-center justify-between mb-2 gap-2">
@@ -3443,6 +3476,7 @@
                 }
             }
             activeExercises[ei].sets[si][field] = val;
+            persistActiveExercises();
         };
         window.saveSet = function(ei, si) {
             const ex = activeExercises[ei];
@@ -3727,6 +3761,7 @@
             }));
             renderActiveExercises();
             localStorage.setItem('fosterfit_active_session', getLocalDate() + '-' + Date.now().toString().slice(-4));
+            persistActiveExercises();
             const btn = document.getElementById('session-toggle-btn');
             if (btn) btn.textContent = 'Stop Session';
             document.getElementById('workout-status').textContent = r.name + ' loaded';
@@ -3815,16 +3850,19 @@
             const active = localStorage.getItem('fosterfit_active_session');
             if (active) {
                 localStorage.removeItem('fosterfit_active_session');
+                localStorage.removeItem(ACTIVE_EX_KEY);
                 btn.textContent = 'Start Session';
                 document.getElementById('workout-status').textContent = 'Session ended';
             } else {
                 const id = getLocalDate() + '-' + Date.now().toString().slice(-4);
                 localStorage.setItem('fosterfit_active_session', id);
+                persistActiveExercises();
                 btn.textContent = 'Stop Session';
                 document.getElementById('workout-status').textContent = 'Session started';
             }
         });
         if (localStorage.getItem('fosterfit_active_session')) document.getElementById('session-toggle-btn').textContent = 'Stop Session';
+        restoreActiveExercises();
 
         document.getElementById('copy-prev-btn')?.addEventListener('click', () => {
             const log = JSON.parse(localStorage.getItem('fosterfit_workouts') || '[]');
