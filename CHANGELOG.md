@@ -3,6 +3,21 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-08 — v35 (`fosterfit-v35`)
+
+Share image added. Links to fostermethod.com shared on social apps and messages now show the 1200×630 Foster Method share image as a large preview. No change to the app itself, its content, or how data is stored.
+
+### Share image (finishes backlog Batch 3)
+- John uploaded the approved `og-image.png` (1200×630) to the repo root. It uses the site header's logo artwork, with the circle centered in the light badge, and the "FOSTER METHOD" wordmark in Plus Jakarta Sans Bold with the header's wide letter spacing.
+- Added `og:image` (https://fostermethod.com/og-image.png), `og:image:width` (1200), `og:image:height` (630) and `og:image:alt`.
+- Added `twitter:image` (same URL) and `twitter:image:alt`.
+- Changed `twitter:card` from `summary` to `summary_large_image` so X shows the large image.
+- Added `"image"` to the `WebApplication` JSON-LD block, pointing to the same image.
+- `og-image.png` is not added to the service worker's offline list. Only link-preview crawlers need it.
+- Service worker cache bumped to `fosterfit-v35`.
+
+Backlog: all three approved batches are now complete.
+
 ## 2026-12-08 — v34 (`fosterfit-v34`)
 
 Sharing and search basics (backlog **Batch 3**). Links to fostermethod.com now show a proper title and description when shared, and search engines get a canonical URL, a sitemap and structured data. No change to the app itself, its content, or how data is stored.
