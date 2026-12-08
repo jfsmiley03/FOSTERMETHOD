@@ -3335,6 +3335,12 @@
             activeExercises.push({ name: name, sets: [{ weight: last ? last.weight : '', reps: last ? last.reps : '', rpe: '' }], lastNote: last ? 'Last: ' + last.weight + ' × ' + last.reps + (last.rpe ? ' @' + last.rpe : '') + ' → try ' + (last.reps >= 10 ? (parseFloat(last.weight)+5) + '×' + Math.max(5, last.reps-2) : last.weight + '×' + (parseInt(last.reps)+1)) : '' });
             document.getElementById('workout-exercise').value = '';
             renderActiveExercises();
+            // Adding an exercise starts the session automatically (same as Load Day / Load Routine)
+            if (!localStorage.getItem('fosterfit_active_session')) {
+                localStorage.setItem('fosterfit_active_session', getLocalDate() + '-' + Date.now().toString().slice(-4));
+                const btn = document.getElementById('session-toggle-btn');
+                if (btn) btn.textContent = 'Stop Session';
+            }
         });
         function renderActiveExercises() {
             const container = document.getElementById('active-exercises');

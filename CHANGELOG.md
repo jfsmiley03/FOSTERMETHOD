@@ -3,6 +3,13 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-07 — v32 (`fosterfit-v32`)
+
+### Fixed: adding an exercise before Start Session
+- Reported by John: after adding an exercise in Log Session before tapping **Start Session**, the session didn't start on its own. John had expected it to, but no release in the repo history ever auto-started it. Load Day and Load Routine already did.
+- **Add Exercise** (button or Enter/Go on the phone keyboard) now starts the session automatically when none is running, the same way Load Day and Load Routine do. It saves `fosterfit_active_session` and changes the button to **Stop Session**.
+- If a session is already running, adding an exercise leaves it alone (no new session id). The Start/Stop button works as before.
+
 ## 2026-12-07 — v31 (`fosterfit-v31`)
 
 First-run experience (backlog **Batch 2**). New visitors get a short guided path through the tools that already exist, and empty sections now say what to do first. No new training or nutrition content, and no change to how existing data is stored.
