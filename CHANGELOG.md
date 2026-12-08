@@ -3,6 +3,29 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-08 — v36 (`fosterfit-v36`)
+
+Small fixes to Body Measurements and the backup reminder. No new features, no new content, and no change to how data is stored.
+
+### Fixed: measurements could be wiped by a second save on the same day
+- Saving measurements a second time on the same day replaced the whole day's entry. Any field left blank was saved as empty, so earlier numbers were lost. For example: log waist in the morning, reload, log chest later, and the waist number was gone.
+- Now a second save that day only updates the fields you filled in, and keeps the rest. Entering a new value for a field still replaces it. Stored format (`fosterfit_measurements`) is unchanged.
+
+### Fixed: measurement history showed "null" for every blank field
+- The recent list read like "neck: null, chest: null, waist: 34, hips: null, …". It now lists only the measurements you entered (e.g. "chest: 40, waist: 34"). Older saved entries display cleanly too, with no data change.
+- On a phone, the date stays on one line and the values wrap on the right.
+
+### Fixed: the measurement "Chart:" picker did nothing
+- Changing the Chart picker under Body Measurements threw `ReferenceError: renderMeasurements is not defined`, because the function wasn't reachable from the picker. So the trend line never appeared for anything except the starting pick. The picker now redraws the chart for the chosen measurement (it shows once there are 2+ entries for it).
+
+### Backup reminder
+- The "Weekly backup reminder" toast no longer shows to brand-new visitors who have nothing saved yet. It used to pop up about 2.5 seconds into the very first visit, on top of the welcome banner and setup strip. It now waits until there's at least one saved meal, set, weight or measurement, then still shows at most once a week.
+- The wording now names the real button: "tap Backup Data near the top of the page", where it used to say "export your data".
+
+### Other
+- Service worker cache bumped to `fosterfit-v36`.
+- Testing: headless Chromium at 390×844 (phone). Fresh profile: no backup toast, and the welcome banner still shows. With data: the reminder shows once. Waist saved, page reloaded, chest saved: both kept. Same-day waist edit replaced only waist. Older entries full of nulls display cleanly. Chart picker draws for waist (2 entries) and hides for neck (none). Food logging, sets, Start/Stop Session, weight, plate and warm-up calculators were rechecked. No page console errors, apart from the analytics beacon POST, which only fails on the local test server. JSON-LD/manifest parse OK. html-validate reports no close-order, duplicate-id or attribute errors.
+
 ## 2026-12-08 — v35 (`fosterfit-v35`)
 
 Share image added. Links to fostermethod.com shared on social apps and messages now show the 1200×630 Foster Method share image as a large preview. No change to the app itself, its content, or how data is stored.

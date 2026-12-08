@@ -2239,7 +2239,7 @@
                 if (!el) return;
                 if (!measurements.length) { el.innerHTML = '<div class="text-stone-400">No measurements yet.</div>'; return; }
                 el.innerHTML = measurements.slice().reverse().slice(0,5).map(m => 
-                    '<div class="flex justify-between"><span>' + m.date + '</span><span>' + Object.entries(m).filter(([k]) => k !== 'date').map(([k,v]) => k + ': ' + v).join(', ') + '</span></div>'
+                    '<div class="flex justify-between gap-3"><span class="shrink-0">' + m.date + '</span><span class="text-right">' + Object.entries(m).filter(([k,v]) => k !== 'date' && v != null && v !== '').map(([k,v]) => k + ': ' + v).join(', ') + '</span></div>'
                 ).join('');
                 // Trend chart for selected measurement
                 const metric = document.getElementById('measure-select')?.value || 'waist';
@@ -2284,12 +2284,15 @@
                 };
                 if (!entry.neck && !entry.chest && !entry.waist && !entry.hips && !entry.bicep && !entry.forearm && !entry.thigh && !entry.calf) return showToast('Enter at least one measurement');
                 const existing = measurements.find(m => m.date === today);
-                if (existing) Object.assign(existing, entry);
+                // Same-day re-save: only overwrite the fields entered now, keep earlier ones
+                if (existing) Object.keys(entry).forEach(k => { if (entry[k] != null) existing[k] = entry[k]; });
                 else measurements.push(entry);
                 saveMeasurements();
                 renderMeasurements();
                 showToast('Measurements saved');
             });
+            // The Chart picker's inline onchange needs this on window (it was out of scope, so changing it threw)
+            window.renderMeasurements = renderMeasurements;
             renderMeasurements();
 
             function loadWeightsFromStorage() {
@@ -2817,10 +2820,18 @@
             renderWorkoutLog();
 
             // Weekly backup reminder (non-blocking)
+            // Only remind people who have something to back up (not brand-new visitors)
+            const fmHasBackupData = (() => {
+                const rd = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+                const logs = rd('fosterfit_logs_v2', {});
+                const hasLogs = !!logs && typeof logs === 'object' && Object.keys(logs).some(d => Array.isArray(logs[d]) && logs[d].length > 0);
+                const nonEmpty = k => { const a = rd(k, []); return Array.isArray(a) && a.length > 0; };
+                return hasLogs || nonEmpty('fosterfit_workouts') || nonEmpty('fosterfit_weight_v1') || nonEmpty('fosterfit_measurements');
+            })();
             const lastReminder = parseInt(localStorage.getItem('fosterfit_last_export_reminder') || '0', 10);
-            if (Date.now() - lastReminder > 7 * 24 * 60 * 60 * 1000) {
+            if (fmHasBackupData && Date.now() - lastReminder > 7 * 24 * 60 * 60 * 1000) {
                 setTimeout(() => {
-                    showToast('Weekly backup reminder — export your data from the top of the page');
+                    showToast('Weekly backup reminder — tap Backup Data near the top of the page');
                     localStorage.setItem('fosterfit_last_export_reminder', Date.now().toString());
                 }, 2500);
             }
