@@ -3,6 +3,14 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-07 — v33 (`fosterfit-v33`)
+
+### Copy Previous now starts the session automatically
+- Approved by John as a follow-up to v32. **Copy Previous** in Log Session now starts the session if none is running, the same way Add Exercise does.
+- It only does this after an exercise was actually loaded. The "No previous exercise" and "No previous sets for …" cases don't start a session.
+- If a session is already running, Copy Previous keeps its id.
+- Add Exercise and Copy Previous now share one small helper, `ensureSessionStarted()`, so they behave the same.
+
 ## 2026-12-07 — v32 (`fosterfit-v32`)
 
 ### Fixed: adding an exercise before Start Session

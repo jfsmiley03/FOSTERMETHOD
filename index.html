@@ -3336,12 +3336,16 @@
             document.getElementById('workout-exercise').value = '';
             renderActiveExercises();
             // Adding an exercise starts the session automatically (same as Load Day / Load Routine)
+            ensureSessionStarted();
+        });
+        // Start a session if none is running (used by Add Exercise and Copy Previous). A running session keeps its id.
+        function ensureSessionStarted() {
             if (!localStorage.getItem('fosterfit_active_session')) {
                 localStorage.setItem('fosterfit_active_session', getLocalDate() + '-' + Date.now().toString().slice(-4));
                 const btn = document.getElementById('session-toggle-btn');
                 if (btn) btn.textContent = 'Stop Session';
             }
-        });
+        }
         function renderActiveExercises() {
             const container = document.getElementById('active-exercises');
             container.innerHTML = activeExercises.map((ex, ei) => `
@@ -3815,6 +3819,8 @@
             document.getElementById('workout-exercise').value = '';
             document.getElementById('exercise-suggestions-dropdown')?.classList.add('hidden');
             document.getElementById('workout-status').textContent = targetName + ' loaded';
+            // Copying a previous exercise starts the session automatically (same as Add Exercise)
+            ensureSessionStarted();
         });
 
         let restInterval;
