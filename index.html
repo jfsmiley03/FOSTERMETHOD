@@ -1809,7 +1809,7 @@
                 const daysInMonth = new Date(y, m + 1, 0).getDate();
                 const today = getTodayDateString();
 
-                const foodDays = new Set(Object.keys(logs).filter(d => (logs[d] || []).length));
+                const foodDays = new Set(Object.keys(logs).filter(d => (logs[d] || []).some(i => !isWaterOnly(i))));
                 const workoutDays = new Set((workoutLog || []).map(w => w.date || w.session || '').filter(Boolean));
                 const bodyDays = new Set((weightLog || []).map(w => w.date));
 
@@ -1839,7 +1839,7 @@
             function showCalDay(dateStr) {
                 const detail = document.getElementById('cal-day-detail');
                 if (!detail) return;
-                const food = logs[dateStr] || [];
+                const food = (logs[dateStr] || []).filter(i => !isWaterOnly(i));
                 const foodCals = food.reduce((s, i) => s + (i.calories || 0), 0);
                 const workouts = (workoutLog || []).filter(w => (w.date || w.session) === dateStr);
                 const weight = (weightLog || []).find(w => w.date === dateStr);
@@ -1894,6 +1894,8 @@
                         else banner.classList.add('hidden');
                     }
                 });
+                const clearBtn = document.getElementById('clear-log-btn');
+                if (clearBtn) clearBtn.textContent = isToday ? "Clear Today's Log" : "Clear This Day's Log";
             }
             document.addEventListener('click', (e) => {
                 if (e.target.classList && e.target.classList.contains('view-today-btn')) {
@@ -1957,6 +1959,11 @@
 
             document.getElementById('clear-log-btn').addEventListener('click', () => {
                 const d = getActiveDate();
+                const items = logs[d] || [];
+                if (!items.length) { showToast('Nothing to clear'); return; }
+                const isToday = d === getTodayDateString();
+                const when = isToday ? 'today' : new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+                if (!confirm('Clear the food log and water for ' + when + '? This cannot be undone.')) return;
                 logs[d] = [];
                 saveLogs();
                 updateTrackerUI();
@@ -1965,8 +1972,8 @@
 
             // Save today's log as a reusable meal
             document.getElementById('save-as-meal-btn').addEventListener('click', () => {
-                const items = getTodayItems();
-                if (!items.length) return showToast('Nothing logged today');
+                const items = getTodayItems().filter(i => !isWaterOnly(i));
+                if (!items.length) return showToast('Nothing logged for this day');
                 const name = prompt('Meal name (e.g. Standard Breakfast):');
                 if (!name || !name.trim()) return;
                 const totals = items.reduce((a,i) => ({ p:a.p+i.p, c:a.c+i.c, f:a.f+i.f }), {p:0,c:0,f:0});
@@ -2106,8 +2113,8 @@
                     }));
                     listEl.querySelectorAll('[data-edit-id]').forEach(b => b.addEventListener('click', () => {
                         const id = Number(b.getAttribute('data-edit-id'));
-                        const today = getTodayDateString();
-                        const item = logs[today].find(x => x.id === id);
+                        const day = getActiveDate();
+                        const item = (logs[day] || []).find(x => x.id === id);
                         if (!item) return;
                         const row = b.closest('div.flex.items-center.justify-between') || b.closest('div.flex');
                         const info = row.querySelector('div.flex-1');
@@ -2159,12 +2166,13 @@
                 const allItems = Object.values(logs).flat();
                 const counts = {};
                 allItems.forEach(it => {
+                    if (isWaterOnly(it)) return;
                     const key = it.name;
                     if (!counts[key]) counts[key] = { name: it.name, p: it.p, c: it.c, f: it.f, count: 0 };
                     counts[key].count++;
                 });
                 const top = Object.values(counts).sort((a,b) => b.count - a.count).slice(0, 8);
-                recentEl.innerHTML = top.length ? top.map(f => `<button type="button" class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-xs text-alabaster-100 hover:border-gold-400" data-recent-name="${f.name}">${f.name}</button>`).join('') : '<span class="text-xs text-stone-400">Log a few foods to see favorites</span>';
+                recentEl.innerHTML = top.length ? top.map(f => `<button type="button" class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-alabaster-100/15 text-xs text-alabaster-100 hover:border-gold-400" data-recent-name="${escHtml(f.name)}">${escHtml(f.name)}</button>`).join('') : '<span class="text-xs text-stone-400">Log a few foods to see favorites</span>';
                 recentEl.querySelectorAll('[data-recent-name]').forEach(btn => btn.addEventListener('click', () => {
                     const f = counts[btn.dataset.recentName];
                     if (f) addFoodEntry(f.name, f.p, f.c, f.f);

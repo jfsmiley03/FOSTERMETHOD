@@ -3,6 +3,28 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-09 — v38 (`fosterfit-v38`)
+
+Bug fixes in the Fuel Ledger and Activity Calendar. No new features, no new content, and no change to how data is stored.
+
+### Fixed: editing a food on a past day did nothing
+- The pencil on a logged food always looked the entry up in today's log. If you opened an earlier day from the Activity Calendar and tapped edit, nothing happened.
+- Edit now uses the day you are viewing, the same way Remove already did. Editing today's foods is unchanged.
+
+### Fixed: water still showed up as a food in a few places
+- v37 hid water from the meal list, but **Your Staples** could still list "Water". Tapping that staple added a visible 0-calorie Water row to the meal list.
+- **Save as Meal** on a day that only had water asked for a name and saved an empty 0-macro meal.
+- The Activity Calendar marked a water-only day with the nutrition dot, and the day detail said "Nutrition · 0 kcal · 1 items".
+- Those three now ignore water-only rows. Water totals are unchanged, and old water rows still count toward the water total.
+
+### Fixed: Clear Today's Log deleted the day with no warning
+- One tap wiped every food and the water for the day being viewed, with no confirmation and no undo.
+- It now asks first ("Clear the food log and water for today? This cannot be undone."). If you are viewing an earlier day, the button reads **Clear This Day's Log** and the question names that date. An empty day just says "Nothing to clear".
+
+### Other
+- Staple buttons now escape the food name, so a custom food with a quote or & in its name can't break the button.
+- Service worker cache bumped to `fosterfit-v38`.
+
 ## 2026-12-08 — v37 (`fosterfit-v37`)
 
 Three small improvements to existing features. No new features, no new content, and no change to the `fosterfit_workouts` format.
