@@ -3,6 +3,25 @@
 All notable changes to fostermethod.com. Dates are America/New_York.
 Every release bumps the service-worker cache name in `sw.js` (`CACHE = 'fosterfit-vN'`) so installed PWAs refresh.
 
+## 2026-12-09 — v39 (`fosterfit-v39`)
+
+Two small fixes. No new features, no new content, and no change to how data is stored.
+
+### Fixed: Load Backup could lose the imported food log
+- **Load Backup** saved the backup file to the device, but the open page kept its own in-memory copy of the food log. The imported meals, custom foods, workouts and routines didn't show up until the page was reloaded.
+- Worse, the next thing logged on that page (a food, or a tap on +8 oz water) saved the old in-memory copy back over the imported food log, so the imported meals were lost.
+- Load Backup now reloads the page after a successful load, the same way **Load** in Sync Devices already did. Everything from the backup shows right away, and later entries are added on top of it. A short "Backup loaded" message confirms it.
+
+### Improved: Load Backup asks before replacing existing data
+- If this device already has saved data (profile, food log, workouts, weights, measurements, custom foods, routines or daily notes), Load Backup now asks "Replace the data on this device with this backup?" first, like cloud load. Cancel leaves everything as it was. On a device with nothing saved, it loads straight away.
+
+### Fixed: Recent Entries labeled kg weights as lbs
+- In Body Trends → Recent Entries, every weight was labeled "lbs", even when the profile was set to Metric (the calendar's day detail already showed kg). The list now shows kg for Metric and lbs for Imperial.
+
+### Other
+- Service worker cache bumped to `fosterfit-v39`.
+- Testing: headless Chromium at 390×844 (phone). Fresh device: backup loads with no question, and meals, custom foods, workouts and routines all show after the reload. Device with data: cancel keeps the old log; accept replaces it, and logging water afterwards keeps the imported Salmon. Invalid file: still shows the error, no question. Metric list shows kg, Imperial shows lbs. No page errors. Inline scripts and sw.js pass a syntax check; HTML tags balanced; JSON-LD and manifest parse. Cloudflare Web Analytics snippet untouched.
+
 ## 2026-12-09 — v38 (`fosterfit-v38`)
 
 Bug fixes in the Fuel Ledger and Activity Calendar. No new features, no new content, and no change to how data is stored.

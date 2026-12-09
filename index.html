@@ -2328,7 +2328,7 @@
                     return;
                 }
                 el.innerHTML = entries.slice().reverse().map(w =>
-                    '<div class="flex justify-between items-center p-3 rounded-lg bg-obsidian-950 border border-alabaster-100/10"><span class="text-xs">' + w.date + '</span><span class="font-mono-num text-sm">' + w.weight + ' lbs</span></div>'
+                    '<div class="flex justify-between items-center p-3 rounded-lg bg-obsidian-950 border border-alabaster-100/10"><span class="text-xs">' + w.date + '</span><span class="font-mono-num text-sm">' + w.weight + ' ' + (profile.unit === 'metric' ? 'kg' : 'lbs') + '</span></div>'
                 ).join('');
             }
             paintWeightList(loadWeightsFromStorage());
@@ -3057,6 +3057,20 @@
                 showToast('CSV exported');
             });
 
+            function fmDeviceHasSavedData() {
+                const rd = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+                const hasLogs = ['fosterfit_logs_v2', 'fosterfit_notes_v1', 'fosterfit_profile_v2'].some(k => { const o = rd(k, {}); return !!o && typeof o === 'object' && Object.keys(o).length > 0; });
+                const nonEmpty = k => { const a = rd(k, []); return Array.isArray(a) && a.length > 0; };
+                return hasLogs || nonEmpty('fosterfit_workouts') || nonEmpty('fosterfit_weight_v1') || nonEmpty('fosterfit_measurements') || nonEmpty('fosterfit_custom_foods_v1') || nonEmpty('fosterfit_routines');
+            }
+            // Show the result of a backup load after the reload that applies it
+            try {
+                if (sessionStorage.getItem('fm_import_done')) {
+                    sessionStorage.removeItem('fm_import_done');
+                    setTimeout(() => showToast('Backup loaded'), 600);
+                }
+            } catch (e) {}
+
             document.getElementById('import-json-input')?.addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
@@ -3074,6 +3088,11 @@
                         if (!data || typeof data !== 'object' || Array.isArray(data)) { showToast('File is not a backup'); return; }
                         const hasAny = data.profile || data.logs || data.weightLog || data.customFoods || data.measurements || data.workoutLog || data.routines;
                         if (!hasAny) { showToast('Backup has no recognized data'); return; }
+                        // Loading a backup replaces this device's data, so ask first when there is something to lose (same as cloud load)
+                        if (fmDeviceHasSavedData() && !confirm('Replace the data on this device with this backup?')) {
+                            showToast('Backup not loaded. Nothing changed.');
+                            return;
+                        }
                         if (data.profile) safeStorage.set(PROFILE_KEY, JSON.stringify({ ...defaultProfile, ...data.profile }));
                         if (data.logs) safeStorage.set(LOGS_KEY, JSON.stringify(data.logs));
                         const rawWeights = data.weightLog || data.weights || data.weight || [];
@@ -3100,11 +3119,10 @@
                         if (data.notes && typeof data.notes === 'object' && !Array.isArray(data.notes)) { dailyNotes = data.notes; safeStorage.set(NOTES_KEY, JSON.stringify(dailyNotes)); const ne = document.getElementById('daily-note'); if (ne) { ne.dataset.date = ''; updateTrackerUI(); } }
                         if (data.restDefault != null) localStorage.setItem('fosterfit_rest_default', String(data.restDefault));
                         if (data.restAuto != null) localStorage.setItem('fosterfit_rest_auto', String(data.restAuto));
-                        showToast(weightCount ? ('Imported ' + weightCount + ' weights') : 'Imported (no weights in this file)');
-                        const weightSection = document.getElementById('weight');
-                        if (weightSection) weightSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        if (typeof drawWeightChart === 'function') drawWeightChart();
-                        if (typeof updateWeightFeedback === 'function') updateWeightFeedback();
+                        // The page keeps its own in-memory copies of the logs, so without a reload the imported
+                        // meals stayed hidden and the next food or water entry saved the old copy back over them.
+                        try { sessionStorage.setItem('fm_import_done', '1'); } catch (e) {}
+                        location.reload();
                     } catch (err) {
                         console.error('Import failed', err);
                         showToast('Invalid backup file: ' + (err && err.message ? err.message : 'parse error'));
